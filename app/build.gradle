@@ -1,0 +1,7 @@
+plugins { id 'com.android.application' }
+android {
+ namespace 'ma.amanasante.test'
+ compileSdk 35
+ defaultConfig { applicationId 'ma.amanasante.test'; minSdk 23; targetSdk 34; versionCode 8; versionName '3.7-connexion-pilot' }
+ compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
