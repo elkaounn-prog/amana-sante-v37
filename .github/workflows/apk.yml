@@ -1,0 +1,38 @@
+name: Compiler APK AMANA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Android SDK
+        run: sdkmanager 'platforms;android-35' 'build-tools;34.0.0'
+      - name: Bundle MapLibre locally
+        run: |
+          npm pack maplibre-gl@4.7.1 --ignore-scripts
+          tar -xzf maplibre-gl-4.7.1.tgz
+          cp package/dist/maplibre-gl.js package/dist/maplibre-gl.css app/src/main/assets/assets/
+          license=$(find package -maxdepth 1 -iname "license*" -type f | head -n 1)
+          test -n "$license"
+          cp "$license" app/src/main/assets/assets/maplibre-LICENSE.txt
+      - name: Compile APK debug
+        run: gradle :app:assembleDebug --no-daemon
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk AMANA-SANTE-V3.7-connexion-pilot.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AMANA-SANTE-APK
+          path: AMANA-SANTE-V3.7-connexion-pilot.apk
+          if-no-files-found: error
